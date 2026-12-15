@@ -76,7 +76,6 @@
      data — edit these to update the site
      ------------------------------------------------------------------ */
   const PRODUCT = { name: 'lapsi i vetullave', price: 24 };
-  const FREE_SHIPPING_FROM = 50;           // € — set to the studio's real threshold
   const SHADES = [
     { id: 'ash', name: 'soft ash', color: '#8a7d72' },
     { id: 'brown', name: 'warm brown', color: '#5a4232' },
@@ -288,12 +287,6 @@
     $('#checkoutNote').textContent = '';
     $('#checkout').disabled = !count;
 
-    const left = Math.max(0, FREE_SHIPPING_FROM - subtotal);
-    const pct = Math.min(100, Math.round(subtotal / FREE_SHIPPING_FROM * 100));
-    $('#shipText').textContent = !count ? `transport falas mbi ${eur(FREE_SHIPPING_FROM)}`
-      : left > 0 ? `edhe ${eur(left)} deri te transporti falas` : 'transporti falas është përfshirë';
-    $('#shipBar').style.width = pct + '%';
-    $('#shipBarWrap').setAttribute('aria-valuenow', pct);
 
     $('#bagBody').innerHTML = bag.length ? bag.map(i => {
       const s = SHADES.find(x => x.id === i.shade);
