@@ -15,7 +15,8 @@
   /* ------------------------------------------------------------------
      api: small fetch wrapper — json in, json out, readable errors
      ------------------------------------------------------------------ */
-  const API_BASE = '';                       // same origin as the site
+  // set in index.html <meta name="api-base">; empty means the backend serves this site itself
+  const API_BASE = (document.querySelector('meta[name="api-base"]')?.content || '').replace(/\/$/, '');
   const OFFLINE = 'nuk u lidh dot. kontrolloni internetin dhe provoni përsëri.';
   async function api(path, { method = 'GET', body } = {}) {
     let res;

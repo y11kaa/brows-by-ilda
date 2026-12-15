@@ -88,3 +88,14 @@ curl 'localhost:3000/api/bookings/availability?day=2026-12-18'
 - Set `NODE_ENV=production`, `SITE_URL=https://your-domain`, and `TRUST_PROXY=true` if the host sits behind a proxy (Render, Railway, Fly, nginx).
 - Keep `data/` on a persistent disk so requests and orders survive restarts, and back it up.
 - Never commit `.env`.
+
+## GitHub Pages (the website only)
+
+Every push to `main` publishes `public/` to **https://y11kaa.github.io/brows-by-ilda/** through `.github/workflows/pages.yml`.
+
+One-time setup: repository **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+GitHub Pages only serves files, so payments, visit requests and the newsletter need the Node server running somewhere else (Render, Railway, Fly). Once it is up:
+
+1. In `public/index.html`, set `<meta name="api-base" content="https://your-backend-address">`.
+2. On the server, set `SITE_URL=https://y11kaa.github.io/brows-by-ilda` (used for Stripe return links) — or keep your own domain there and add the Pages address to `EXTRA_ORIGINS=https://y11kaa.github.io`.

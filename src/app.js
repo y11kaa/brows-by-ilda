@@ -30,7 +30,8 @@ function createApp({ db, stripe = null, serveStatic = true } = {}) {
   }));
 
   // only the site itself may call the api from a browser
-  const apiCors = cors({ origin: config.siteUrl, methods: ['GET', 'POST'], maxAge: 600 });
+  const origins = [new URL(config.siteUrl).origin, ...config.extraOrigins];
+  const apiCors = cors({ origin: origins, methods: ['GET', 'POST'], maxAge: 600 });
 
   const limit = (windowMin, max) => rateLimit({
     windowMs: windowMin * 60 * 1000, limit: max, standardHeaders: 'draft-8', legacyHeaders: false,

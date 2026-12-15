@@ -7,6 +7,8 @@ const config = {
   env: process.env.NODE_ENV || 'development',
   port: num(process.env.PORT, 3000),
   siteUrl: (process.env.SITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
+  // extra sites allowed to call the api, comma separated (e.g. https://y11kaa.github.io)
+  extraOrigins: (process.env.EXTRA_ORIGINS || '').split(',').map(s => s.trim().replace(/\/$/, '')).filter(Boolean),
   dbPath: process.env.DB_PATH || 'data/brows.db',
   trustProxy: process.env.TRUST_PROXY === 'true',
 
