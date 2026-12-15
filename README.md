@@ -111,4 +111,22 @@ On GitHub Pages there is no Node server, so visit requests go straight to Supaba
 
 ## Ilda's panel
 
-`https://y11kaa.github.io/brows-by-ilda/paneli/` — a private page (not linked from the site, not indexed) where Ilda signs in with the studio password, sees requests, confirms or declines them, and sends the client a ready-written WhatsApp message or email. The password is stored only as a bcrypt hash in Supabase (`studio_secret`); 8 wrong tries lock the panel for 15 minutes. She can change the password at the bottom of the panel. Database side: `supabase/migrations/002_studio_panel.sql`.
+`https://y11kaa.github.io/brows-by-ilda/paneli/` — private page (not linked, not indexed) where Ilda sees, confirms and declines requests and sends the client a ready-written WhatsApp message or email.
+
+Security model (`supabase/migrations/002_studio_panel.sql`, `003_hardening.sql`):
+- The password is chosen by Ilda through a single-use activation code (expires after 72 h). Only bcrypt hashes are stored; nobody else ever sees her password.
+- Signing in returns a random 256-bit session token; the phone keeps only that token (30 days, sliding). Only its SHA-256 is stored. "dil" revokes it on the server; changing the password signs out every other device.
+- Wrong passwords: 5 per device/IP per 15 min, 30 per hour site-wide. A signed-in session is never locked out.
+- Visit requests: 3 per IP per 10 min, 15 per 10 min site-wide. IPs are stored only as salted SHA-256 hashes. Bookings older than 180 days are deleted.
+- The tables are closed (RLS on, no grants); anonymous visitors can call exactly eight functions, every one of which validates its input.
+- Both pages ship a Content-Security-Policy; the panel allows scripts only from its own file and network calls only to the studio database.
+
+New activation code (e.g. if Ilda forgets her password) — run in the Supabase SQL editor:
+```sql
+update public.studio_secret
+   set hash = null,
+       setup_hash = encode(extensions.digest('NEWCODE12345', 'sha256'), 'hex'),
+       setup_expires = now() + interval '72 hours'
+ where id = 1;
+delete from public.studio_sessions;
+```
