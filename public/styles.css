@@ -126,6 +126,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .header__nav .text-btn { opacity: .88; transition: opacity .4s; }
 .header__nav .text-btn:hover { opacity: 1; }
 #bagTrigger { gap: 0; }
+.wordmark, .header__nav, .header__nav .text-btn { white-space: nowrap; }
 .bump { animation: bump .6s var(--ease); }
 @keyframes bump { 40% { opacity: .3; } }
 
@@ -354,7 +355,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 @media (max-width: 520px) {
   .menu__row { grid-template-columns: minmax(0, 1fr) 48px 74px; }
-  .header__nav { gap: 18px; }
+  .header__nav { gap: 16px; font-size: 13px; }
+  .wordmark { font-size: 18px; }
+}
+@media (max-width: 400px) {
+  .header__nav a[href="#studio"] { display: none; }   /* studio stays one scroll away */
 }
 
 /* ---------- 12. reduced motion ---------- */
