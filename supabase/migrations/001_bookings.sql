@@ -26,16 +26,16 @@ revoke all on public.bookings from anon, authenticated;
 
 -- the studio menu and opening rules (keep in sync with public/script.js)
 create or replace function public.booking_services() returns text[]
-language sql immutable as $$
+language sql immutable set search_path = public as $$
   select array['shape','shape-tint','lamination','combo','lash-lift','lam-lash','face-wax']
 $$;
 create or replace function public.booking_times() returns text[]
-language sql immutable as $$
+language sql immutable set search_path = public as $$
   select array['10:00','11:30','13:00','14:30','16:00','17:30']
 $$;
 
 create or replace function public.studio_today() returns date
-language sql stable as $$ select (now() at time zone 'Europe/Belgrade')::date $$;
+language sql stable set search_path = public as $$ select (now() at time zone 'Europe/Belgrade')::date $$;
 
 -- which times are already held on a day
 create or replace function public.booking_taken(p_day date)
@@ -122,3 +122,19 @@ revoke execute on function public.request_booking(text, date, text, text, text, 
 revoke execute on function public.booking_taken(date) from public;
 grant execute on function public.request_booking(text, date, text, text, text, text, text) to anon, authenticated;
 grant execute on function public.booking_taken(date) to anon, authenticated;
+
+-- flood guard: at most 15 new requests in any 10 minutes, across the whole site
+create index if not exists bookings_created_at on public.bookings (created_at);
+create or replace function public.bookings_flood_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from bookings where created_at > now() - interval '10 minutes') >= 15 then
+    raise exception 'shumë kërkesa për momentin. provoni përsëri pas pak.' using errcode = 'P0001', hint = 'busy';
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.bookings_flood_guard() from public, anon, authenticated;
+drop trigger if exists bookings_flood_guard on public.bookings;
+create trigger bookings_flood_guard before insert on public.bookings
+  for each row execute function public.bookings_flood_guard();
