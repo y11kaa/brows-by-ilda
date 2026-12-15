@@ -99,3 +99,12 @@ GitHub Pages only serves files, so payments, visit requests and the newsletter n
 
 1. In `public/index.html`, set `<meta name="api-base" content="https://your-backend-address">`.
 2. On the server, set `SITE_URL=https://y11kaa.github.io/brows-by-ilda` (used for Stripe return links) — or keep your own domain there and add the Pages address to `EXTRA_ORIGINS=https://y11kaa.github.io`.
+
+## Visit requests on the live site (Supabase)
+
+On GitHub Pages there is no Node server, so visit requests go straight to Supabase:
+
+1. Create a Supabase project and run `supabase/migrations/001_bookings.sql` (SQL editor). The `bookings` table is closed to the public; the site can only call `booking_taken(day)` and `request_booking(...)`, which validate everything and stop double-booking.
+2. Put the project URL and anon key in `public/index.html` (`<meta name="supabase-url">`, `<meta name="supabase-anon-key">`). The anon key is public by design.
+3. Emails (optional): deploy `supabase/functions/notify-booking`, set secrets `RESEND_API_KEY`, `STUDIO_EMAIL`, `EMAIL_FROM`, `WEBHOOK_SECRET`, and add a Database Webhook on `bookings` INSERT that calls the function with header `x-webhook-secret`.
+4. Ilda sees and confirms requests in Supabase → Table Editor → `bookings` (set `status` to `confirmed` or `declined`; declining frees the slot).

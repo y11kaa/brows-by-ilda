@@ -32,6 +32,38 @@
     if (!res.ok) throw Object.assign(new Error(data.error || 'diçka shkoi keq. provoni përsëri pas pak.'), { status: res.status, data });
     return data;
   }
+  // visit requests go straight to supabase when it is configured in index.html
+  const meta = n => (document.querySelector(`meta[name="${n}"]`)?.content || '').trim();
+  const SUPABASE_URL = meta('supabase-url').replace(/\/$/, '');
+  const SUPABASE_KEY = meta('supabase-anon-key');
+  async function rpc(fn, args) {
+    let res;
+    try {
+      res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(args),
+        signal: AbortSignal.timeout(15000),
+      });
+    } catch (e) { throw Object.assign(new Error(OFFLINE), { status: 0 }); }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      // our own checks raise P0001 / 23505 with an albanian message and the field name as hint
+      const own = data && (data.code === 'P0001' || data.code === '23505');
+      throw Object.assign(new Error(own ? data.message : 'diçka shkoi keq. provoni përsëri pas pak.'),
+        { status: data.code === '23505' ? 409 : res.status, data: { field: own ? data.hint : undefined } });
+    }
+    return data;
+  }
+  const bookingsApi = {
+    taken: day => SUPABASE_URL
+      ? rpc('booking_taken', { p_day: day })
+      : api(`/api/bookings/availability?day=${encodeURIComponent(day)}`),
+    request: b => SUPABASE_URL
+      ? rpc('request_booking', { p_service: b.service, p_day: b.day, p_time: b.time, p_name: b.name, p_contact: b.contact, p_note: b.note, p_website: b.website })
+      : api('/api/bookings', { method: 'POST', body: b }),
+  };
+
   /** puts a button into a quiet loading state; returns a function that restores it */
   function busy(btn, label) {
     const before = btn.innerHTML;
@@ -392,7 +424,7 @@
     taken = [];
     $$('[data-time]', bookForm).forEach(c => { c.disabled = true; });
     try {
-      const data = await api(`/api/bookings/availability?day=${encodeURIComponent(day)}`);
+      const data = await bookingsApi.taken(day);
       if (ticket !== availabilityRequest) return;      // a newer day was picked meanwhile
       taken = data.taken || [];
     } catch (err) {
@@ -446,10 +478,10 @@
     err.textContent = '';
     const done = busy($('#bkSend'), 'duke dërguar…');
     try {
-      const saved = await api('/api/bookings', { method: 'POST', body: {
+      const saved = await bookingsApi.request({
         service: booking.service, day: booking.day, time: booking.time,
         name, contact, note: (booking.note || '').trim(), website: $('#bkWebsite').value,
-      } });
+      });
       done();
       const when = longDate(fromIso(saved.day || booking.day));
       const s = SERVICES.find(x => x.id === booking.service);
@@ -462,9 +494,8 @@
     } catch (ex) {
       done();
       if (ex.status === 409) {                   // someone took this exact slot a moment ago
-        taken = ex.data?.taken || [...taken, booking.time];
         booking.time = null;
-        syncChips();
+        await loadAvailability(booking.day);
         fail(ex.message, $('[data-time]:not(:disabled)', bookForm));
       } else if (ex.data?.field && fields[ex.data.field]) {
         fail(ex.message, fields[ex.data.field]);
