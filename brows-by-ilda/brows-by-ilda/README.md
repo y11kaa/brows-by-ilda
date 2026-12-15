@@ -1,0 +1,90 @@
+# brows by ilda
+
+The website (in Albanian) plus a small Node.js backend for the shop, visit requests and the newsletter.
+
+```
+brows-by-ilda/
+├─ public/                 the website: index.html, styles.css, script.js, media/
+├─ src/
+│  ├─ server.js            starts everything
+│  ├─ app.js               express app: security headers, cors, rate limits, routes
+│  ├─ config.js            reads .env
+│  ├─ catalog.js           prices, shades, services, time slots (the source of truth)
+│  ├─ validation.js        request checks (messages in Albanian)
+│  ├─ db.js                sqlite tables
+│  ├─ routes/              checkout, webhook, bookings, newsletter
+│  ├─ services/email.js    emails through Resend (printed to the console in dev)
+│  └─ middleware/errors.js json errors, never stack traces
+├─ scripts/requests.js     list / confirm / decline visit requests
+├─ test/api.test.js        api tests
+├─ data/                   the sqlite file is created here
+├─ .env.example
+└─ package.json
+```
+
+## Run it locally
+
+Needs Node 20 or newer.
+
+```bash
+npm install
+cp .env.example .env        # then fill in what you have; everything is optional locally
+npm run dev                 # http://localhost:3000
+```
+
+Without keys the site still works: visit requests and newsletter sign-ups are saved, emails are printed in the terminal, and checkout answers politely that online payment isn't active yet.
+
+## API
+
+| method | path | what it does |
+|---|---|---|
+| POST | `/api/checkout` | `{ items: [{ shade: "ash" \| "brown" \| "espresso", qty }] }` → `{ url }` of a Stripe Checkout page. Prices and shipping are calculated on the server. |
+| POST | `/api/stripe/webhook` | Stripe calls this; the signature is verified, then the order is marked paid and Ilda gets an email. |
+| GET | `/api/bookings/availability?day=YYYY-MM-DD` | `{ times, taken }` — only times, no personal data. |
+| POST | `/api/bookings` | `{ service, day, time, name, contact, note? }` → saved as `pending`. `409` if the exact slot was just taken. |
+| POST | `/api/newsletter` | `{ email }` → stored once, lower-cased. There is no endpoint that lists subscribers. |
+
+Service ids: `shape`, `shape-tint`, `lamination`, `combo`, `lash-lift`, `lam-lash`, `face-wax`.
+Time slots: 10:00, 11:30, 13:00, 14:30, 16:00, 17:30 (change them in `src/catalog.js` and `TIMES` in `public/script.js`).
+
+## Payments (Stripe)
+
+1. Put your test secret key in `STRIPE_SECRET_KEY`.
+2. Install the [Stripe CLI](https://docs.stripe.com/stripe-cli) and run `npm run stripe:listen`. Copy the `whsec_…` it prints into `STRIPE_WEBHOOK_SECRET` and restart the server.
+3. Add a pen to the bag, press checkout, and pay with the test card `4242 4242 4242 4242`, any future date, any CVC.
+4. The terminal shows the webhook arriving; the order in `data/brows.db` turns `paid`.
+
+For the live site, add a webhook endpoint in the Stripe dashboard pointing to `https://your-domain/api/stripe/webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `checkout.session.expired`.
+
+## Email (Resend)
+
+Create a key at resend.com, verify the sending domain, then set `RESEND_API_KEY`, `EMAIL_FROM` and `STUDIO_EMAIL`. Ilda gets every new request and paid order; clients who left an email get a short confirmation. If sending fails, the request is still saved.
+
+## Managing visit requests
+
+```bash
+npm run requests                 # upcoming pending + confirmed requests
+npm run requests -- confirm 12   # confirm request 12
+npm run requests -- decline 12   # decline it and free the slot
+```
+
+## Tests
+
+```bash
+npm test
+```
+
+Covers server-side pricing, smuggled prices, empty bags, Stripe off, bookings and double-booking, validation, newsletter de-duplication, error responses, and webhook signature checks.
+
+Quick manual checks:
+
+```bash
+curl -X POST localhost:3000/api/newsletter -H 'content-type: application/json' -d '{"email":"test@example.com"}'
+curl 'localhost:3000/api/bookings/availability?day=2026-12-18'
+```
+
+## Going live
+
+- Set `NODE_ENV=production`, `SITE_URL=https://your-domain`, and `TRUST_PROXY=true` if the host sits behind a proxy (Render, Railway, Fly, nginx).
+- Keep `data/` on a persistent disk so requests and orders survive restarts, and back it up.
+- Never commit `.env`.

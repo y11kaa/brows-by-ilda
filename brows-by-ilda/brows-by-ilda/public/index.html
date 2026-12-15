@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>brows by ilda</title>
+  <meta name="description" content="brows by ilda — një studio e qetë vetullash dhe një laps vetullash me majë të hollë.">
+  <meta name="claude:search" content="A quiet luxury editorial website for Brows by Ilda, a brow artist and her hair-stroke brow pen, in warm alabaster, soft stone and espresso with hairline dividers and italic serif accents. It opens on a full-bleed looping macro brow video, then a product spotlight with shade swatches and a slide-over bag, a model wearing the pen, the founder and the studio's brow, lash and face price list with a slide-over booking drawer, and real before-and-after brows. Inspired by minimalist skincare brand sites.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <a class="skip" href="#product">kalo te lapsi</a>
+
+  <!-- ===================== header ===================== -->
+  <header class="header" id="header">
+    <div class="wrap header__inner">
+      <a class="wordmark" href="#top">brows by ilda</a>
+      <nav class="header__nav" aria-label="Menyja kryesore">
+        <a class="text-btn" href="#product">produkti</a>
+        <a class="text-btn" href="#studio">studio</a>
+        <button class="text-btn" id="bagTrigger" type="button" aria-haspopup="dialog" aria-controls="bagDrawer">shporta (<span id="bagCount">0</span>)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ===================== hero ===================== -->
+    <section class="hero" id="top" aria-label="Hyrja">
+      <!-- source is chosen in script.js: wide crop for laptops, tall crop for phones -->
+      <video class="hero__video" id="heroVideo" autoplay loop muted playsinline preload="metadata"
+             poster="media/poster-wide.jpg"
+             aria-label="Pamje e ngadaltë nga afër e qimeve të vetullës që vizatohen lart, pastaj vetulla e përfunduar"></video>
+      <div class="hero__copy">
+        <h1>vetulla, të rafinuara. <em>fiksim i natyrshëm, kujdes për lëkurën.</em></h1>
+        <a class="pill pill--glass" href="#product">zbulo lapsin</a>
+      </div>
+      <button class="hero__toggle" id="heroToggle" type="button" aria-pressed="false">ndalo</button>
+    </section>
+
+    <!-- ===================== product ===================== -->
+    <section class="section product" id="product" aria-labelledby="productName">
+      <div class="wrap product__grid">
+
+        <div class="gallery reveal">
+          <figure class="frame frame--product">
+            <img src="media/product-pen.jpg" width="900" height="1212" alt="Lapsi i vetullave në këmbë, me një vijë të hollë të zezë që e rrethon">
+            <!-- shade preview: updates with the selected swatch -->
+            <figcaption class="shade-chip" id="shadeChip" aria-hidden="true"><i></i><span></span></figcaption>
+          </figure>
+          <figure class="frame">
+            <img src="media/poster-tall.jpg" width="720" height="1222" alt="Lapsi nga afër duke vizatuar qime të holla në vetull" loading="lazy" style="object-position:50% 40%">
+          </figure>
+        </div>
+
+        <div class="details reveal">
+          <h2 class="details__name" id="productName">lapsi i vetullave</h2>
+          <p class="muted">nr. 01</p>
+          <p class="details__lede">një majë e hollë dhe elastike që vizaton qime për qime — e butë, e lehtë dhe kurrë e ngurtë.</p>
+
+          <div class="swatches" id="swatches" role="radiogroup" aria-label="Nuanca">
+            <span class="swatches__label" id="shadeLabel" aria-live="polite"></span>
+          </div>
+
+          <button class="pill add-btn" id="addToBag" type="button"><span id="addLabel">shto në shportë</span><span>€24</span></button>
+
+          <div class="accordion">
+            <div class="accordion__item">
+              <h3><button class="accordion__head" type="button" aria-expanded="false" aria-controls="acc1" id="acc1h">si ndihet <span class="accordion__sign" aria-hidden="true"></span></button></h3>
+              <div class="accordion__panel" id="acc1" role="region" aria-labelledby="acc1h"><p>një majë fleksibël që rrëshqet pa tërhequr. boja thahet në pak sekonda dhe mbetet e lehtë mbi lëkurë, që vetullat të lëvizin natyrshëm.</p></div>
+            </div>
+            <div class="accordion__item">
+              <h3><button class="accordion__head" type="button" aria-expanded="false" aria-controls="acc2" id="acc2h">përbërësit kryesorë <span class="accordion__sign" aria-hidden="true"></span></button></h3>
+              <div class="accordion__panel" id="acc2" role="region" aria-labelledby="acc2h"><p>lista e plotë e përbërësve është e shtypur në çdo kuti. nëse keni lëkurë të ndjeshme, pyesni ildën para vizitës.</p></div>
+            </div>
+            <div class="accordion__item">
+              <h3><button class="accordion__head" type="button" aria-expanded="false" aria-controls="acc3" id="acc3h">rituali i përditshëm <span class="accordion__sign" aria-hidden="true"></span></button></h3>
+              <div class="accordion__panel" id="acc3" role="region" aria-labelledby="acc3h"><p>nisni me vetulla të pastra dhe të thata. bëni vija të shkurtra lart në fillim dhe më të gjata drejt bishtit, vetëm aty ku ka boshllëqe. krihini një herë që të zbuten.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== worn ===================== -->
+    <section class="section worn" aria-label="Mbi lëkurë">
+      <div class="wrap worn__grid">
+        <figure class="reveal">
+          <div class="worn__main">
+            <video id="wornVideo" muted loop playsinline preload="metadata" disablepictureinpicture poster="media/model-poster.jpg"
+                   aria-label="Një modele mban lapsin pranë fytyrës dhe ngadalë hap e mbyll sytë">
+              <source src="media/model-loop.mp4" type="video/mp4">
+            </video>
+          </div>
+          <figcaption><span class="muted">mbi lëkurë</span><span class="muted">lapsi i vetullave</span></figcaption>
+        </figure>
+        <div class="worn__text reveal">
+          <h2>si <em>asgjë</em> fare.</h2>
+          <p class="muted">disa vija aty ku ka boshllëqe, të krehura një herë. pjesa tjetër je thjesht ti — lëkura jote, harku yt, qimet e tua.</p>
+          <a class="text-btn" href="#product">bli lapsin <span aria-hidden="true">→</span></a>
+          <div class="worn__side"><img src="media/model-pose.jpg" width="900" height="1528" alt="Një modele me faqen të mbështetur te supi, duke mbajtur lapsin e vetullave" loading="lazy"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== studio ===================== -->
+    <section class="section studio" id="studio" aria-labelledby="studioTitle">
+      <div class="wrap studio__grid">
+        <div class="studio__intro reveal">
+          <figure class="founder"><img src="media/ilda.jpg" width="900" height="1191" alt="Ilda, artiste e vetullave dhe themeluese" loading="lazy"><figcaption class="muted">ilda, themeluese</figcaption></figure>
+          <h2 id="studioTitle"><em>studioja</em></h2>
+          <p class="studio__note">forma nis nga kocka poshtë dhe nga mënyra si rriten tashmë qimet e tua.</p>
+          <p class="muted studio__more">një kliente në një kohë, vetëm me termin. zgjidhni trajtimin dhe ditën që ju përshtatet, dhe ilda do t’ju përgjigjet për konfirmim.</p>
+        </div>
+        <div class="menu reveal" id="menu" aria-label="Shërbimet dhe çmimet"></div>
+      </div>
+    </section>
+
+    <!-- ===================== real brows ===================== -->
+    <section class="section lookbook" aria-labelledby="realTitle">
+      <div class="wrap lookbook__head reveal">
+        <h2 id="realTitle">vetulla <em>të vërteta</em></h2>
+        <div class="lookbook__arrows"><button class="text-btn" id="stripPrev" type="button">← para</button><button class="text-btn" id="stripNext" type="button">tjetra →</button></div>
+      </div>
+      <div class="strip reveal" id="strip" tabindex="0" aria-label="Fotot para dhe pas, rrëshqit anash"></div>
+    </section>
+
+  </main>
+
+  <!-- ===================== footer ===================== -->
+  <footer class="footer" id="footer">
+    <div class="wrap">
+      <div class="footer__top">
+        <p class="footer__prompt">shënime për kujdesin e vetullave &amp; terminet e lira</p>
+        <form class="newsletter" id="newsletter" novalidate>
+          <label class="visually-hidden" for="email">adresa e email-it</label>
+          <input type="email" id="email" placeholder="adresa e email-it" autocomplete="email" maxlength="254">
+          <input class="visually-hidden" id="nlWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button type="submit">regjistrohu →</button>
+        </form>
+        <p class="muted newsletter__msg" id="newsletterMsg" aria-live="polite"></p>
+      </div>
+      <div class="footer__info">
+        <div><h4>studioja</h4><ul><li>vetëm me termin</li><li><button class="text-btn footer__link" type="button" data-reserve="">kërko një termin</button></li></ul></div>
+        <div><h4>dyqani</h4><ul><li><a href="#product">lapsi i vetullave</a></li><li><button class="text-btn footer__link" type="button" id="footerBag">shporta jote</button></li></ul></div>
+        <div><h4>na ndiqni</h4><ul><li><a href="https://instagram.com">instagram</a></li></ul></div>
+      </div>
+    </div>
+    <div class="footer__word" aria-hidden="true">brows by ilda</div>
+  </footer>
+
+  <!-- ===================== drawers ===================== -->
+  <div class="scrim" id="scrim" hidden></div>
+
+  <aside class="drawer" id="bagDrawer" role="dialog" aria-modal="true" aria-labelledby="bagTitle" hidden>
+    <div class="drawer__head"><h3 id="bagTitle">shporta</h3><button class="drawer__close" type="button" data-close>mbyll</button></div>
+    <div class="ship"><span id="shipText" aria-live="polite"></span><div class="ship__bar" role="progressbar" aria-label="Përparimi drejt transportit falas" aria-valuemin="0" aria-valuemax="100" id="shipBarWrap"><i id="shipBar"></i></div></div>
+    <div class="drawer__body" id="bagBody"></div>
+    <div class="drawer__foot">
+      <div class="drawer__row"><span>nëntotali</span><span id="subtotal" aria-live="polite">€0</span></div>
+      <button class="pill" id="checkout" type="button">vazhdo me pagesën</button>
+      <p class="muted drawer__note" id="checkoutNote" aria-live="polite"></p>
+    </div>
+  </aside>
+
+  <aside class="drawer" id="bookDrawer" role="dialog" aria-modal="true" aria-labelledby="bookTitle" hidden>
+    <div class="drawer__head"><h3 id="bookTitle">kërko një termin</h3><button class="drawer__close" type="button" data-close>mbyll</button></div>
+    <div class="drawer__body form" id="bookBody">
+      <!-- the form is built once; chips update in place -->
+      <form id="bookForm" novalidate>
+        <fieldset><legend class="label">trajtimi</legend><div class="chips" id="serviceChips"></div></fieldset>
+        <fieldset><legend class="label">dita</legend><div class="chips" id="dayChips"></div></fieldset>
+        <fieldset><legend class="label">ora</legend><div class="chips" id="timeChips"></div></fieldset>
+        <label for="bkName">emri</label><input id="bkName" name="name" autocomplete="name" maxlength="80">
+        <label for="bkContact">email ose telefon</label><input id="bkContact" name="contact" autocomplete="email">
+        <label for="bkNote">diçka për të shtuar</label><textarea id="bkNote" name="note" rows="2" maxlength="600"></textarea>
+        <!-- left empty by people; bots tend to fill it -->
+        <input class="visually-hidden" id="bkWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="form__error" id="bkError" aria-live="assertive"></p>
+        <button class="pill" type="submit" id="bkSend">kërko këtë termin</button>
+        <p class="muted drawer__note">kërkesa mbetet në pritje derisa ilda ta konfirmojë.</p>
+      </form>
+      <div class="confirm" id="bookConfirm" hidden tabindex="-1"></div>
+    </div>
+  </aside>
+
+  <script src="script.js"></script>
+</body>
+</html>
