@@ -9,9 +9,9 @@ const PRODUCT = {
 };
 
 const SHADES = {
-  ash: 'hi i butë',
-  brown: 'kafe e ngrohtë',
-  espresso: 'espreso e thellë',
+  ash: 'soft ash',
+  brown: 'warm brown',
+  espresso: 'deep espresso',
 };
 
 const SERVICES = {

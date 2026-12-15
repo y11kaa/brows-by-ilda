@@ -46,9 +46,9 @@
   const PRODUCT = { name: 'lapsi i vetullave', price: 24 };
   const FREE_SHIPPING_FROM = 50;           // € — set to the studio's real threshold
   const SHADES = [
-    { id: 'ash', name: 'hi i butë', color: '#8a7d72' },
-    { id: 'brown', name: 'kafe e ngrohtë', color: '#5a4232' },
-    { id: 'espresso', name: 'espreso e thellë', color: '#2b211b' },
+    { id: 'ash', name: 'soft ash', color: '#8a7d72' },
+    { id: 'brown', name: 'warm brown', color: '#5a4232' },
+    { id: 'espresso', name: 'deep espresso', color: '#2b211b' },
   ];
   const MENU = [
     { group: 'vetulla', items: [
