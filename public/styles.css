@@ -280,7 +280,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .newsletter input { flex: 1; border: 0; background: none; font: 300 16px var(--sans); color: var(--text-primary); min-height: 50px; outline: none; }
 .newsletter button { border: 0; background: none; font: 300 14px var(--sans); color: var(--text-primary); cursor: pointer; min-height: 44px; }
 .newsletter__msg { grid-column: 2; margin-top: -28px; min-height: 20px; }
-.footer__info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; border-top: 1px solid var(--border-hairline); padding: 26px 0; font-size: 14px; }
+.footer__info { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; border-top: 1px solid var(--border-hairline); padding: 26px 0; font-size: 14px; }
 .footer__info h4 { margin: 0 0 6px; font-weight: 300; font-size: 13px; color: var(--text-muted); }
 .footer__info ul { list-style: none; margin: 0; padding: 0; }
 .footer__info li { min-height: 28px; display: flex; align-items: center; }
