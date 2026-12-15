@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F6F4F0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="paneli">
+  <title>paneli · brows by ilda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <!-- same supabase project as the site; the panel only calls the studio_* functions, which check the password -->
+  <meta name="supabase-url" content="https://xxmmsnkbxrazfxvtjrdh.supabase.co">
+  <meta name="supabase-anon-key" content="sb_publishable_4d7jAeu7tmTuVosXP6D4jQ_TcQW9pWA">
+  <style>
+    :root { --bg:#F6F4F0; --stone:#ECE8E1; --ink:#1A1918; --mute:#6E6A63; --line:rgba(26,25,24,.14); --ok:#2F5D46; --ease:cubic-bezier(.22,.8,.24,1); color-scheme: light; }
+    * { box-sizing: border-box; min-width: 0; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 300 16px/1.55 Inter, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+    em { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 0 18px 60px; }
+    header { display: flex; justify-content: space-between; align-items: center; height: 64px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+    .brand { font-size: 18px; letter-spacing: -.04em; }
+    .brand small { color: var(--mute); font-size: 13px; letter-spacing: 0; margin-left: 6px; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    .link { background: none; border: 0; padding: 8px 0; color: var(--mute); font-size: 14px; min-height: 44px; }
+    .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); font-size: 14px; text-decoration: none; transition: opacity .3s; }
+    .pill:disabled { opacity: .45; cursor: default; }
+    .pill.ghost { background: none; color: var(--ink); }
+    .pill.small { min-height: 40px; padding: 0 16px; font-size: 13px; }
+    h1 { font-weight: 300; font-size: 34px; letter-spacing: -.035em; line-height: 1.05; margin: 30px 0 10px; }
+    .mute { color: var(--mute); font-size: 14px; }
+    input { width: 100%; font: 300 17px Inter, sans-serif; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--ink); padding: 12px 0; border-radius: 0; outline: none; }
+    label { display: block; font-size: 13px; color: var(--mute); margin: 28px 0 4px; }
+    .check { display: flex; gap: 10px; align-items: center; margin: 18px 0 26px; font-size: 14px; color: var(--mute); }
+    .check input { width: 20px; height: 20px; accent-color: var(--ink); }
+    .msg { min-height: 22px; font-size: 14px; margin: 14px 0; }
+    .tabs { display: flex; gap: 6px; background: var(--stone); border-radius: 999px; padding: 4px; margin-bottom: 22px; }
+    .tabs button { flex: 1; min-height: 42px; border: 0; background: none; border-radius: 999px; font-size: 14px; color: var(--mute); }
+    .tabs button[aria-selected="true"] { background: var(--bg); color: var(--ink); }
+    .tabs b { font-weight: 500; margin-left: 4px; }
+    .day { font-size: 13px; color: var(--mute); margin: 26px 0 8px; }
+    .card { border-top: 1px solid var(--line); padding: 18px 0 20px; animation: in .4s var(--ease); }
+    @keyframes in { from { opacity: 0; transform: translateY(6px); } }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .time { font-size: 26px; letter-spacing: -.03em; font-weight: 300; }
+    .svc { font-size: 15px; margin-top: 2px; }
+    .who { margin-top: 10px; font-size: 15px; }
+    .who a { color: var(--ink); }
+    .note { margin-top: 6px; font-size: 14px; color: var(--mute); font-style: italic; }
+    .status { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--mute); white-space: nowrap; }
+    .status.confirmed { border-color: var(--ok); color: var(--ok); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .empty { text-align: center; color: var(--mute); padding: 60px 0; }
+    .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 999px; font-size: 14px; transition: all .4s var(--ease); pointer-events: none; max-width: 90vw; text-align: center; }
+    .toast.on { opacity: 1; transform: translate(-50%, 0); }
+    details { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 10px; }
+    summary { cursor: pointer; color: var(--mute); font-size: 14px; min-height: 44px; display: flex; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="brand">brows by ilda <small>paneli</small></span>
+      <button class="link" id="logout" hidden>dil</button>
+    </header>
+
+    <!-- sign in -->
+    <section id="login">
+      <h1>mirë se vjen, <em>ilda.</em></h1>
+      <p class="mute">këtu sheh dhe konfirmon kërkesat për termine.</p>
+      <form id="loginForm">
+        <label for="pass">fjalëkalimi i studios</label>
+        <input id="pass" type="password" autocomplete="current-password" required>
+        <label class="check"><input type="checkbox" id="remember" checked> më mbaj mend në këtë telefon</label>
+        <button class="pill" type="submit" id="loginBtn">hyr</button>
+        <p class="msg" id="loginMsg" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- requests -->
+    <section id="app" hidden>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="pending" aria-selected="true">në pritje<b id="nPending"></b></button>
+        <button role="tab" data-tab="confirmed" aria-selected="false">konfirmuar<b id="nConfirmed"></b></button>
+        <button role="tab" data-tab="past" aria-selected="false">të kaluara</button>
+      </div>
+      <div id="list" aria-live="polite"></div>
+      <p class="mute" id="updated" style="text-align:center;margin-top:30px"></p>
+
+      <details>
+        <summary>ndrysho fjalëkalimin</summary>
+        <form id="pwForm">
+          <label for="newPass">fjalëkalimi i ri (të paktën 10 shkronja)</label>
+          <input id="newPass" type="password" autocomplete="new-password" minlength="10" required>
+          <p class="msg" id="pwMsg" aria-live="polite"></p>
+          <button class="pill ghost small" type="submit">ruaje</button>
+        </form>
+      </details>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = s => document.querySelector(s);
+    const meta = n => document.querySelector(`meta[name="${n}"]`).content;
+    const URL_ = meta('supabase-url'), KEY = meta('supabase-anon-key');
+    const STORE = 'bbi-studio-pass';
+
+    const SERVICES = {
+      'shape': 'formësim vetullash', 'shape-tint': 'formësim & ngjyrosje vetullash', 'lamination': 'laminim vetullash',
+      'combo': 'kombo vetullash', 'lash-lift': 'lifting qerpikësh', 'lam-lash': 'laminim vetullash & lifting qerpikësh', 'face-wax': 'depilim fytyre me dyll',
+    };
+    const DAYS = ['e diel', 'e hënë', 'e martë', 'e mërkurë', 'e enjte', 'e premte', 'e shtunë'];
+    const MONTHS = ['janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor', 'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor'];
+    const fromIso = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+    const longDate = s => { const d = fromIso(s); return `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+    const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    let pass = '';
+    try { pass = localStorage.getItem(STORE) || sessionStorage.getItem(STORE) || ''; } catch (e) {}
+    let bookings = [], tab = 'pending', timer = null;
+
+    async function rpc(fn, args) {
+      let res;
+      try {
+        res = await fetch(`${URL_}/rest/v1/rpc/${fn}`, {
+          method: 'POST',
+          headers: { apikey: KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify(args), signal: AbortSignal.timeout(15000),
+        });
+      } catch (e) { throw new Error('nuk u lidh dot. kontrollo internetin.'); }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error((data.code === 'P0001' || data.code === '23505') ? data.message : 'diçka shkoi keq. provo përsëri.');
+      if (data && data.auth === false) throw Object.assign(new Error(data.error), { auth: true });
+      return data;
+    }
+
+    function toast(text) {
+      const t = $('#toast'); t.textContent = text; t.classList.add('on');
+      clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600);
+    }
+
+    // phone numbers written locally (044 …) become +383 for whatsapp
+    function waNumber(contact) {
+      let d = contact.replace(/\D/g, '');
+      if (contact.trim().startsWith('+')) return d;
+      if (d.startsWith('00')) return d.slice(2);
+      if (d.startsWith('0')) return '383' + d.slice(1);
+      return d;
+    }
+    const isMail = c => /@/.test(c);
+
+    function contactLinks(b) {
+      if (isMail(b.contact)) return `<a href="mailto:${esc(b.contact)}">${esc(b.contact)}</a>`;
+      return `<a href="tel:${esc(b.contact.replace(/[^\d+]/g, ''))}">${esc(b.contact)}</a>`;
+    }
+
+    function confirmMessage(b) {
+      return `Përshëndetje ${b.name}, termini juaj për ${SERVICES[b.service] || b.service} më ${longDate(b.day)} në ora ${b.time} është konfirmuar. Shihemi te Irma Berisha MUA, Rruga Bekim Berisha, Prizren. — Ilda, brows by ilda`;
+    }
+    function declineMessage(b) {
+      return `Përshëndetje ${b.name}, faleminderit për kërkesën. Fatkeqësisht ${longDate(b.day)} në ora ${b.time} nuk jam e lirë. A ju përshtatet një orë tjetër? — Ilda, brows by ilda`;
+    }
+    function messageLink(b, text) {
+      if (isMail(b.contact)) return `mailto:${encodeURIComponent(b.contact)}?subject=${encodeURIComponent('termini juaj — brows by ilda')}&body=${encodeURIComponent(text)}`;
+      return `https://wa.me/${waNumber(b.contact)}?text=${encodeURIComponent(text)}`;
+    }
+
+    function render() {
+      const today = todayIso();
+      const upcoming = bookings.filter(b => b.day >= today);
+      const groups = {
+        pending: upcoming.filter(b => b.status === 'pending'),
+        confirmed: upcoming.filter(b => b.status === 'confirmed'),
+        past: bookings.filter(b => b.day < today || b.status === 'declined' || b.status === 'cancelled').reverse(),
+      };
+      $('#nPending').textContent = groups.pending.length ? ` ${groups.pending.length}` : '';
+      $('#nConfirmed').textContent = groups.confirmed.length ? ` ${groups.confirmed.length}` : '';
+      document.title = (groups.pending.length ? `(${groups.pending.length}) ` : '') + 'paneli · brows by ilda';
+
+      const list = groups[tab];
+      if (!list.length) {
+        $('#list').innerHTML = `<p class="empty">${{ pending: 'nuk ka kërkesa të reja.', confirmed: 'nuk ka termine të konfirmuara.', past: 'asgjë këtu ende.' }[tab]}</p>`;
+        return;
+      }
+      let lastDay = '';
+      $('#list').innerHTML = list.map(b => {
+        const head = b.day !== lastDay ? `<p class="day">${esc(longDate(b.day))}</p>` : '';
+        lastDay = b.day;
+        const label = { pending: 'në pritje', confirmed: 'konfirmuar', declined: 'refuzuar', cancelled: 'anuluar' }[b.status];
+        let actions = '';
+        if (b.status === 'pending') actions = `
+          <button class="pill small" data-act="confirmed" data-id="${b.id}">konfirmo</button>
+          <button class="pill small ghost" data-act="declined" data-id="${b.id}">refuzo</button>`;
+        if (b.status === 'confirmed' && b.day >= today) actions = `
+          <a class="pill small ghost" href="${esc(messageLink(b, confirmMessage(b)))}" target="_blank" rel="noopener">${isMail(b.contact) ? 'dërgo email' : 'dërgo në whatsapp'}</a>
+          <button class="pill small ghost" data-act="cancelled" data-id="${b.id}">anulo</button>`;
+        if (b.status === 'declined' && b.day >= today) actions = `
+          <a class="pill small ghost" href="${esc(messageLink(b, declineMessage(b)))}" target="_blank" rel="noopener">propozo një orë tjetër</a>`;
+        return `${head}<article class="card">
+          <div class="row"><span class="time">${esc(b.time)}</span><span class="status ${esc(b.status)}">${label}</span></div>
+          <div class="svc">${esc(SERVICES[b.service] || b.service)}</div>
+          <div class="who">${esc(b.name)} · ${contactLinks(b)}</div>
+          ${b.note ? `<div class="note">“${esc(b.note)}”</div>` : ''}
+          <div class="actions">${actions}</div>
+        </article>`;
+      }).join('');
+    }
+
+    async function load(quiet) {
+      try {
+        const data = await rpc('studio_bookings', { p_pass: pass });
+        bookings = data.bookings || [];
+        render();
+        const n = new Date();
+        $('#updated').textContent = `përditësuar në ${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
+        return true;
+      } catch (e) {
+        if (e.auth) { signOut(); $('#loginMsg').textContent = e.message; }
+        else if (!quiet) toast(e.message);
+        return false;
+      }
+    }
+
+    function showApp() {
+      $('#login').hidden = true; $('#app').hidden = false; $('#logout').hidden = false;
+      clearInterval(timer); timer = setInterval(() => load(true), 60000);
+    }
+    function signOut() {
+      pass = ''; clearInterval(timer);
+      try { localStorage.removeItem(STORE); sessionStorage.removeItem(STORE); } catch (e) {}
+      $('#app').hidden = true; $('#logout').hidden = true; $('#login').hidden = false; $('#pass').value = '';
+    }
+
+    $('#loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = $('#loginBtn'); btn.disabled = true; btn.textContent = 'duke hyrë…'; $('#loginMsg').textContent = '';
+      pass = $('#pass').value;
+      try {
+        const data = await rpc('studio_bookings', { p_pass: pass });
+        bookings = data.bookings || [];
+        try { ($('#remember').checked ? localStorage : sessionStorage).setItem(STORE, pass); } catch (x) {}
+        showApp(); render(); load(true);
+      } catch (err) { pass = ''; $('#loginMsg').textContent = err.message; }
+      btn.disabled = false; btn.textContent = 'hyr';
+    });
+    $('#logout').addEventListener('click', signOut);
+
+    document.querySelector('.tabs').addEventListener('click', e => {
+      const b = e.target.closest('[data-tab]'); if (!b) return;
+      tab = b.dataset.tab;
+      document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+      render();
+    });
+
+    $('#list').addEventListener('click', async e => {
+      const btn = e.target.closest('[data-act]'); if (!btn) return;
+      const b = bookings.find(x => String(x.id) === btn.dataset.id); if (!b) return;
+      const status = btn.dataset.act;
+      if (status === 'cancelled' && !window.confirm('ta anulosh këtë termin? ora lirohet për të tjerët.')) return;
+      // open the message window right away (phones block pop-ups opened after waiting)
+      const msgWin = status === 'confirmed' ? window.open('', '_blank') : null;
+      btn.disabled = true;
+      try {
+        await rpc('studio_set_status', { p_pass: pass, p_id: b.id, p_status: status });
+        b.status = status;
+        render();
+        toast({ confirmed: 'u konfirmua ✓', declined: 'u refuzua — ora u lirua', cancelled: 'u anulua — ora u lirua' }[status]);
+        const text = status === 'confirmed' ? confirmMessage(b) : null;
+        if (text && msgWin) msgWin.location.href = messageLink(b, text);
+      } catch (err) {
+        if (msgWin) msgWin.close();
+        btn.disabled = false; toast(err.message);
+      }
+    });
+
+    $('#pwForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const nw = $('#newPass').value;
+      try {
+        await rpc('studio_change_password', { p_pass: pass, p_new: nw });
+        pass = nw;
+        try { if (localStorage.getItem(STORE)) localStorage.setItem(STORE, nw); else sessionStorage.setItem(STORE, nw); } catch (x) {}
+        $('#newPass').value = ''; $('#pwMsg').textContent = 'fjalëkalimi u ndryshua.';
+      } catch (err) { $('#pwMsg').textContent = err.message; }
+    });
+
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && pass && !$('#app').hidden) load(true); });
+
+    if (pass) { showApp(); load(); }
+  })();
+  </script>
+</body>
+</html>

@@ -108,3 +108,7 @@ On GitHub Pages there is no Node server, so visit requests go straight to Supaba
 2. Put the project URL and anon key in `public/index.html` (`<meta name="supabase-url">`, `<meta name="supabase-anon-key">`). The anon key is public by design.
 3. Emails (optional): deploy `supabase/functions/notify-booking`, set secrets `RESEND_API_KEY`, `STUDIO_EMAIL`, `EMAIL_FROM`, `WEBHOOK_SECRET`, and add a Database Webhook on `bookings` INSERT that calls the function with header `x-webhook-secret`.
 4. Ilda sees and confirms requests in Supabase → Table Editor → `bookings` (set `status` to `confirmed` or `declined`; declining frees the slot).
+
+## Ilda's panel
+
+`https://y11kaa.github.io/brows-by-ilda/paneli/` — a private page (not linked from the site, not indexed) where Ilda signs in with the studio password, sees requests, confirms or declines them, and sends the client a ready-written WhatsApp message or email. The password is stored only as a bcrypt hash in Supabase (`studio_secret`); 8 wrong tries lock the panel for 15 minutes. She can change the password at the bottom of the panel. Database side: `supabase/migrations/002_studio_panel.sql`.
